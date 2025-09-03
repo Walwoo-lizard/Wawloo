@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Being Walwooed</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .category-tab:hover, .category-tab.active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .password-modal.active {
+            display: flex;
+        }
+
+        .password-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .password-modal h3 {
+            margin-bottom: 20px;
+            color: #4a5568;
+            text-align: center;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .password-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .password-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .password-confirm {
+            background: #4299e1;
+            color: white;
+        }
+
+        .password-cancel {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .post-form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: none;
+        }
+
+        .post-form.active {
+            display: block;
+        }
+
+        .post-form h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .markdown-help {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .image-upload {
+            margin-bottom: 15px;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .posts-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .posts-list {
+            display: block;
+        }
+
+        .post-detail {
+            display: none;
+        }
+
+        .posts-container h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .post-item {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-left: 3px solid #213121;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .post-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(33, 49, 33, 0.15);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .post-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .post-item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #213121;
+            flex: 1;
+        }
+
+        .post-item-category {
+            background: #4299e1;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .post-item-stats {
+            font-size: 0.85rem;
+            color: #718096;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .new-badge {
+            font-size: 0.9rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .pagination button {
+            background: rgba(255, 255, 255, 0.2);
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #4299e1;
+            color: white;
+        }
+
+        .pagination button.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .post-detail {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .post-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .post-detail-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .post-detail-meta {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: #ed8936;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #dd6b20;
+        }
+
+        .delete-btn {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c53030;
+        }
+
+        .post-detail-content {
+            color: #4a5568;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .post-detail-content h1,
+        .post-detail-content h2,
+        .post-detail-content h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .post-detail-content h1 { font-size: 1.5rem; }
+        .post-detail-content h2 { font-size: 1.3rem; }
+        .post-detail-content h3 { font-size: 1.1rem; }
+
+        .post-detail-content p {
+            margin-bottom: 10px;
+        }
+
+        .post-detail-content blockquote {
+            border-left: 4px solid #4299e1;
+            padding-left: 15px;
+            margin: 15px 0;
+            font-style: italic;
+            background: #f1f5f9;
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+
+        .post-detail-content code {
+            background: #f1f5f9;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .post-detail-content pre {
+            background: #2d3748;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .post-detail-content pre code {
+            background: none;
+            padding: 0;
+            color: white;
+        }
+
+        .post-detail-content ul, .post-detail-content ol {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .post-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            background: #4a5568;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #2d3748;
+            transform: translateY(-1px);
+        }
+
+        .comments-section {
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .comments-section h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .comment-form input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .comment-btn {
+            background: #4299e1;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .comment-btn:hover {
+            background: #3182ce;
+        }
+
+        .comment {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #4299e1;
+        }
+
+        .comment-content {
+            margin-bottom: 8px;
+        }
+
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #a0aec0;
+        }
+
+        .reply-btn {
+            background: none;
+            border: none;
+            color: #4299e1;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+
+        .reply-btn:hover {
+            color: #3182ce;
+        }
+
+        .replies {
+            margin-left: 20px;
+            margin-top: 10px;
+            border-left: 2px solid #e2e8f0;
+            padding-left: 15px;
+        }
+
+        .reply {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 2px solid #94a3b8;
+        }
+
+        .reply-form {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+
+        .reply-form.active {
+            display: block;
+        }
+
+        .reply-form input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .reply-form-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .reply-form-buttons button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .reply-submit {
+            background: #4299e1;
+            color: white;
+        }
+
+        .reply-cancel {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .no-posts {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+            padding: 40px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .locked-message {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+            padding: 40px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .edit-form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: none;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .post-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .post-item-left {
+                width: 100%;
+            }
+
+            .nav-buttons, .category-tabs {
+                flex-wrap: wrap;
+            }
+
+            .post-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Being Walwooed</h1>
+        </header>
+
+        <div class="category-tabs">
+            <button class="category-tab active" onclick="selectCategory('1')">1</button>
+            <button class="category-tab" onclick="selectCategory('2')">2</button>
+            <button class="category-tab" onclick="selectCategory('3')">3 🔒</button>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showView('list')">게시글 목록</button>
+            <button class="nav-btn" onclick="showView('write')">글쓰기</button>
+        </div>
+
+        <div class="post-form" id="writeView">
+            <h2>새 게시글 작성</h2>
+            <form id="postForm">
+                <div class="form-group">
+                    <label for="postCategory">카테고리</label>
+                    <select id="postCategory" name="category" required>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="postTitle">제목</label>
+                    <input type="text" id="postTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="postContent">내용</label>
+                    <textarea id="postContent" name="content" required placeholder="마크다운을 지원합니다. **굵게**, *기울임*, `코드`, > 인용 등을 사용할 수 있어요!"></textarea>
+                    <div class="markdown-help">마크다운 문법: **굵게**, *기울임*, `코드`, > 인용문, # 제목, - 리스트</div>
+                </div>
+                <div class="form-group image-upload">
+                    <label for="postImage">이미지 업로드</label>
+                    <input type="file" id="postImage" accept="image/*" onchange="previewImage(event)">
+                    <img id="imagePreview" class="image-preview" alt="이미지 미리보기">
+                </div>
+                <button type="submit" class="submit-btn">게시글 등록</button>
+            </form>
+        </div>
+
+        <!-- 게시글 수정 폼 -->
+        <div class="edit-form" id="editView">
+            <h2>게시글 수정</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editCategory">카테고리</label>
+                    <select id="editCategory" name="category" required>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editTitle">제목</label>
+                    <input type="text" id="editTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="editContent">내용</label>
+                    <textarea id="editContent" name="content" required></textarea>
+                </div>
+                <div class="form-group image-upload">
+                    <label for="editImage">이미지 업로드</label>
+                    <input type="file" id="editImage" accept="image/*" onchange="previewEditImage(event)">
+                    <img id="editImagePreview" class="image-preview" alt="이미지 미리보기">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="submit-btn">수정 완료</button>
+                    <button type="button" class="back-btn" onclick="cancelEdit()">수정 취소</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="posts-container">
+            <!-- 게시글 목록 뷰 -->
+            <div id="listView" class="posts-list">
+                <h2 id="categoryTitle">카테고리 1</h2>
+                <div id="postsContainer">
+                    <div class="no-posts">아직 게시글이 없습니다. 첫 번째 게시글을 작성해보세요!</div>
+                </div>
+                <div id="pagination" class="pagination"></div>
+            </div>
+
+            <!-- 게시글 상세 뷰 -->
+            <div id="detailView" class="post-detail hidden">
+                <button class="back-btn" onclick="showView('list')">← 목록으로 돌아가기</button>
+                <div id="postDetailContent"></div>
+            </div>
+        </div>
+
+        <!-- 비밀번호 모달 -->
+        <div id="passwordModal" class="password-modal">
+            <div class="password-modal-content">
+                <h3>카테고리 3 접근</h3>
+                <p style="margin-bottom: 15px; color: #718096;">비밀번호를 입력해주세요.</p>
+                <input type="password" id="passwordInput" class="password-input" placeholder="비밀번호">
+                <div class="password-buttons">
+                    <button class="password-btn password-cancel" onclick="closePasswordModal()">취소</button>
+                    <button class="password-btn password-confirm" onclick="checkPassword()">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 게시글 데이터를 저장할 배열
+        let posts = [];
+        let postIdCounter = 1;
+        let commentIdCounter = 1;
+        let currentView = 'list';
+        let currentCategory = '1';
+        let category3Unlocked = false;
+        let currentPage = 1;
+        let postsPerPage = 15;
+        let editingPostId = null;
+        const category3Password = 'walwoo123';
+
+        // 현재 시간을 포맷팅하는 함수
+        function formatDate(date) {
+            return date.toLocaleString('ko-KR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 24시간 이내인지 확인하는 함수
+        function isWithin24Hours(date) {
+            const now = new Date();
+            const diffHours = (now - date) / (1000 * 60 * 60);
+            return diffHours <= 24;
+        }
+
+        // 마크다운 렌더링 함수
+        function renderMarkdown(content) {
+            if (typeof marked !== 'undefined') {
+                return marked.parse(content);
+            }
+            // Fallback: 간단한 마크다운 처리
+            return content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // 카테고리 선택 함수
+        function selectCategory(category) {
+            if (category === '3' && !category3Unlocked) {
+                showPasswordModal();
+                return;
+            }
+
+            currentCategory = category;
+            currentPage = 1;
+            updateCategoryTabs();
+            updateCategoryTitle();
+            if (currentView === 'list') {
+                renderPostsList();
+            }
+        }
+
+        // 카테고리 탭 업데이트
+        function updateCategoryTabs() {
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (currentCategory === '1') tabs[0].classList.add('active');
+            else if (currentCategory === '2') tabs[1].classList.add('active');
+            else if (currentCategory === '3') tabs[2].classList.add('active');
+        }
+
+        // 카테고리 제목 업데이트
+        function updateCategoryTitle() {
+            const title = document.getElementById('categoryTitle');
+            title.textContent = `카테고리 ${currentCategory}`;
+        }
+
+        // 비밀번호 모달 관련 함수
+        function showPasswordModal() {
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('passwordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function checkPassword() {
+            const inputPassword = document.getElementById('passwordInput').value;
+            if (inputPassword === category3Password) {
+                category3Unlocked = true;
+                closePasswordModal();
+                selectCategory('3');
+                alert('카테고리 3에 접근했습니다.');
+            } else {
+                alert('비밀번호가 틀렸습니다.');
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        // 뷰 전환 함수
+        function showView(view) {
+            const listView = document.getElementById('listView');
+            const detailView = document.getElementById('detailView');
+            const writeView = document.getElementById('writeView');
+            const editView = document.getElementById('editView');
+            const navButtons = document.querySelectorAll('.nav-btn');
+
+            listView.style.display = 'none';
+            detailView.classList.add('hidden');
+            writeView.classList.remove('active');
+            editView.classList.remove('active');
+
+            navButtons.forEach(btn => btn.classList.remove('active'));
+
+            currentView = view;
+
+            if (view === 'list') {
+                listView.style.display = 'block';
+                navButtons[0].classList.add('active');
+                renderPostsList();
+            } else if (view === 'write') {
+                writeView.classList.add('active');
+                navButtons[1].classList.add('active');
+            } else if (view === 'detail') {
+                detailView.classList.remove('hidden');
+            } else if (view === 'edit') {
+                editView.classList.add('active');
+            }
+        }
+
+        // 페이지네이션 렌더링
+        function renderPagination(totalPosts) {
+            const totalPages = Math.ceil(totalPosts / postsPerPage);
+            const paginationContainer = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+
+            let paginationHTML = '';
+            
+            // 이전 페이지 버튼
+            paginationHTML += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>이전</button>`;
+            
+            // 페이지 번호들
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="active">${i}</button>`;
+                } else {
+                    paginationHTML += `<button onclick="goToPage(${i})">${i}</button>`;
+                }
+            }
+            
+            // 다음 페이지 버튼
+            paginationHTML += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>다음</button>`;
+            
+            // 페이지 정보
+            paginationHTML += `<div class="pagination-info">${currentPage} / ${totalPages} 페이지</div>`;
+            
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        // 페이지 이동 함수
+        function goToPage(page) {
+            const categoryPosts = posts.filter(post => post.category === currentCategory);
+            const totalPages = Math.ceil(categoryPosts.length / postsPerPage);
+            
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            renderPostsList();
+        }
+
+        // 이미지 미리보기 함수
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('imagePreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        // 수정용 이미지 미리보기 함수
+        function previewEditImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('editImagePreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        // 게시글 목록을 렌더링하는 함수
+        function renderPostsList() {
+            const container = document.getElementById('postsContainer');
+            const categoryPosts = posts.filter(post => post.category === currentCategory);
+            
+            if (categoryPosts.length === 0) {
+                container.innerHTML = '<div class="no-posts">이 카테고리에는 아직 게시글이 없습니다.</div>';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            // 페이지네이션 적용
+            const startIndex = (currentPage - 1) * postsPerPage;
+            const endIndex = startIndex + postsPerPage;
+            const paginatedPosts = categoryPosts.slice(startIndex, endIndex);
+
+            container.innerHTML = paginatedPosts.map(post => {
+                // 24시간 이내 댓글 확인
+                const hasRecentActivity = post.comments.some(comment => 
+                    isWithin24Hours(new Date(comment.date)) || 
+                    comment.replies.some(reply => isWithin24Hours(new Date(reply.date)))
+                );
+
+                return `
+                    <div class="post-item" onclick="showPostDetail(${post.id})">
+                        <div class="post-item-left">
+                            <div class="post-item-title">${post.title}</div>
+                            <div class="post-item-category">${post.category}</div>
+                        </div>
+                        <div class="post-item-stats">
+                            댓글 ${post.comments.length}개
+                            ${hasRecentActivity ? '<span class="new-badge">🆕</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 페이지네이션 렌더링
+            renderPagination(categoryPosts.length);
+        }
+
+        // 게시글 상세보기 함수
+        function showPostDetail(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+
+            const detailContent = document.getElementById('postDetailContent');
+            
+            detailContent.innerHTML = `
+                <div class="post-detail-header">
+                    <div class="post-detail-title">${post.title}</div>
+                    <div class="post-detail-meta">
+                        <div>카테고리 ${post.category}</div>
+                        <div>${post.date}</div>
+                    </div>
+                </div>
+                <div class="post-actions">
+                    <button class="action-btn edit-btn" onclick="editPost(${post.id})">수정</button>
+                    <button class="action-btn delete-btn" onclick="deletePost(${post.id})">삭제</button>
+                </div>
+                ${post.image ? `<img src="${post.image}" class="post-image" alt="게시글 이미지">` : ''}
+                <div class="post-detail-content">${renderMarkdown(post.content)}</div>
+                <div class="comments-section">
+                    <h3>댓글 (${post.comments.length})</h3>
+                    <div class="comment-form">
+                        <input type="text" id="commentInput-${post.id}" placeholder="댓글을 입력하세요...">
+                        <button class="comment-btn" onclick="addComment(${post.id})">댓글 작성</button>
+                    </div>
+                    <div class="comments" id="comments-${post.id}">
+                        ${renderComments(post.comments, post.id)}
+                    </div>
+                </div>
+            `;
+
+            showView('detail');
+        }
+
+        // 게시글 수정 함수
+        function editPost(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+
+            editingPostId = postId;
+            
+            document.getElementById('editCategory').value = post.category;
+            document.getElementById('editTitle').value = post.title;
+            document.getElementById('editContent').value = post.content;
+            
+            const editPreview = document.getElementById('editImagePreview');
+            if (post.image) {
+                editPreview.src = post.image;
+                editPreview.style.display = 'block';
+            } else {
+                editPreview.style.display = 'none';
+            }
+
+            showView('edit');
+        }
+
+        // 게시글 삭제 함수
+        function deletePost(postId) {
+            if (confirm('정말로 이 게시글을 삭제하시겠습니까?')) {
+                const postIndex = posts.findIndex(post => post.id === postId);
+                if (postIndex !== -1) {
+                    posts.splice(postIndex, 1);
+                    alert('게시글이 삭제되었습니다.');
+                    showView('list');
+                }
+            }
+        }
+
+        // 수정 취소 함수
+        function cancelEdit() {
+            editingPostId = null;
+            document.getElementById('editForm').reset();
+            document.getElementById('editImagePreview').style.display = 'none';
+            showView('list');
+        }
+
+        // 댓글과 대댓글을 렌더링하는 함수
+        function renderComments(comments, postId) {
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-content">${comment.content}</div>
+                    <div class="comment-meta">
+                        <span>${comment.date}</span>
+                        <button class="reply-btn" onclick="showReplyForm(${comment.id})">답글</button>
+                    </div>
+                    <div class="reply-form" id="replyForm-${comment.id}">
+                        <input type="text" id="replyInput-${comment.id}" placeholder="답글을 입력하세요...">
+                        <div class="reply-form-buttons">
+                            <button class="reply-submit" onclick="addReply(${postId}, ${comment.id})">답글 작성</button>
+                            <button class="reply-cancel" onclick="hideReplyForm(${comment.id})">취소</button>
+                        </div>
+                    </div>
+                    ${comment.replies.length > 0 ? `
+                        <div class="replies">
+                            ${comment.replies.map(reply => `
+                                <div class="reply">
+                                    <div class="comment-content">${reply.content}</div>
+                                    <div class="comment-meta">
+                                        <span>${reply.date}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 답글 폼 보이기/숨기기
+        function showReplyForm(commentId) {
+            document.querySelectorAll('.reply-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            const form = document.getElementById(`replyForm-${commentId}`);
+            form.classList.add('active');
+            document.getElementById(`replyInput-${commentId}`).focus();
+        }
+
+        function hideReplyForm(commentId) {
+            const form = document.getElementById(`replyForm-${commentId}`);
+            form.classList.remove('active');
+        }
+
+        // 새 게시글을 추가하는 함수
+        function addPost(title, content, category, image = null) {
+            const newPost = {
+                id: postIdCounter++,
+                title: title,
+                content: content,
+                category: category,
+                image: image,
+                date: formatDate(new Date()),
+                comments: [],
+                lastActivity: new Date()
+            };
+            
+            posts.unshift(newPost);
+            if (currentView === 'list') {
+                renderPostsList();
+            }
+        }
+
+        // 댓글을 추가하는 함수
+        function addComment(postId) {
+            const commentInput = document.getElementById(`commentInput-${postId}`);
+            const commentContent = commentInput.value.trim();
+            
+            if (commentContent === '') {
+                alert('댓글 내용을 입력해주세요.');
+                return;
+            }
+
+            const postIndex = posts.findIndex(post => post.id === postId);
+            if (postIndex === -1) return;
+
+            const newComment = {
+                id: commentIdCounter++,
+                content: commentContent,
+                date: formatDate(new Date()),
+                replies: []
+            };
+            
+            posts[postIndex].comments.push(newComment);
+            posts[postIndex].lastActivity = new Date();
+
+            // 게시글을 최상단으로 이동
+            const updatedPost = posts.splice(postIndex, 1)[0];
+            posts.unshift(updatedPost);
+
+            commentInput.value = '';
+            showPostDetail(postId);
+        }
+
+        // 답글을 추가하는 함수
+        function addReply(postId, commentId) {
+            const replyInput = document.getElementById(`replyInput-${commentId}`);
+            const replyContent = replyInput.value.trim();
+            
+            if (replyContent === '') {
+                alert('답글 내용을 입력해주세요.');
+                return;
+            }
+
+            const postIndex = posts.findIndex(post => post.id === postId);
+            if (postIndex === -1) return;
+
+            const commentIndex = posts[postIndex].comments.findIndex(comment => comment.id === commentId);
+            if (commentIndex === -1) return;
+
+            const newReply = {
+                id: commentIdCounter++,
+                content: replyContent,
+                date: formatDate(new Date())
+            };
+            
+            posts[postIndex].comments[commentIndex].replies.push(newReply);
+            posts[postIndex].lastActivity = new Date();
+
+            // 게시글을 최상단으로 이동
+            const updatedPost = posts.splice(postIndex, 1)[0];
+            posts.unshift(updatedPost);
+
+            replyInput.value = '';
+            hideReplyForm(commentId);
+            showPostDetail(postId);
+        }
+
+        // 게시글 폼 제출 이벤트 처리
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const category = document.getElementById('postCategory').value;
+            const imageFile = document.getElementById('postImage').files[0];
+            
+            if (title === '' || content === '') {
+                alert('제목과 내용을 모두 입력해주세요.');
+                return;
+            }
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    addPost(title, content, category, e.target.result);
+                    resetForm();
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                addPost(title, content, category);
+                resetForm();
+            }
+        });
+
+        // 수정 폼 제출 이벤트 처리
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (editingPostId === null) return;
+            
+            const title = document.getElementById('editTitle').value.trim();
+            const content = document.getElementById('editContent').value.trim();
+            const category = document.getElementById('editCategory').value;
+            const imageFile = document.getElementById('editImage').files[0];
+            
+            if (title === '' || content === '') {
+                alert('제목과 내용을 모두 입력해주세요.');
+                return;
+            }
+            
+            const postIndex = posts.findIndex(post => post.id === editingPostId);
+            if (postIndex === -1) return;
+            
+            // 게시글 정보 업데이트
+            posts[postIndex].title = title;
+            posts[postIndex].content = content;
+            posts[postIndex].category = category;
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    posts[postIndex].image = e.target.result;
+                    finishEdit();
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                finishEdit();
+            }
+        });
+
+        // 수정 완료 함수
+        function finishEdit() {
+            alert('게시글이 수정되었습니다.');
+            editingPostId = null;
+            showView('list');
+        }
+
+        // 폼 초기화 함수
+        function resetForm() {
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            document.getElementById('postCategory').value = '1';
+            document.getElementById('postImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '등록 완료!';
+            submitBtn.style.background = '#48bb78';
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.style.background = '';
+                showView('list');
+            }, 1500);
+        }
+
+        // 엔터 키 이벤트 처리
+        document.addEventListener('keypress', function(e) {
+            if (e.target.matches('input[id^="commentInput-"]') && e.key === 'Enter') {
+                const postId = parseInt(e.target.id.split('-')[1]);
+                addComment(postId);
+            } else if (e.target.matches('input[id^="replyInput-"]') && e.key === 'Enter') {
+                const commentId = parseInt(e.target.id.split('-')[1]);
+                const postElement = e.target.closest('#postDetailContent');
+                if (postElement) {
+                    const postTitle = postElement.querySelector('.post-detail-title').textContent;
+                    const post = posts.find(p => p.title === postTitle);
+                    if (post) {
+                        addReply(post.id, commentId);
+                    }
+                }
+            } else if (e.target.id === 'passwordInput' && e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // 예시 데이터 추가
+        window.addEventListener('load', function() {
+            // 카테고리 1 게시글 (페이지네이션 테스트용으로 많이 생성)
+            addPost('Being Walwooed에 오신 것을 환영합니다!', '새로운 공간이 열렸습니다.\n\n**마크다운**을 지원합니다!\n\n- 리스트 작성 가능\n- *기울임* 텍스트\n- `코드` 표현\n\n> 인용문도 사용할 수 있어요!', '1');
+            
+            for (let i = 2; i <= 20; i++) {
+                addPost(`게시글 제목 ${i}`, `이것은 ${i}번째 게시글입니다.\n\n## 마크다운 테스트\n\n**굵은 글씨**와 *기울임 글씨*를 사용할 수 있습니다.\n\n\`\`\`\ncode block\nconsole.log("Hello World!");\n\`\`\``, '1');
+            }
+            
+            // 카테고리 2 게시글
+            addPost('두 번째 카테고리', '이곳은 다른 주제들을 다룹니다.\n\n### 특별한 공간\n\n> 특별한 이야기들이 담긴 곳입니다.', '2');
+            
+            // 카테고리 3 게시글 (비밀)
+            addPost('비밀 게시글', '이 글은 비밀번호가 필요합니다.\n\n### 🔒 비밀 내용\n\n**특별한 내용들**이 여기에 있어요.\n\n- 비밀 정보 1\n- 비밀 정보 2\n- 비밀 정보 3', '3');
+            
+            showView('list');
+        });
+    </script>
+</body>
+</html>
